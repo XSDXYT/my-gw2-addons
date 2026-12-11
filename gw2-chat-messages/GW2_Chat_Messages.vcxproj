@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{DFF80B8E-898F-4675-A911-8A3CB2F381BB}</ProjectGuid>
+    <RootNamespace>GW2ChatMessages</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+  </PropertyGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+
+  <PropertyGroup>
+    <TargetName>GW2_Chat_Messages_zh_CN</TargetName>
+    <OutDir>$(SolutionDir)build\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)build\obj\$(Configuration)\</IntDir>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(IntDir)gen;$(ProjectDir)src;$(ProjectDir)vendor\nexus;$(ProjectDir)vendor\mumble;$(ProjectDir)vendor\imgui;$(ProjectDir)vendor\json\single_include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NOMINMAX;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ResourceCompile>
+      <AdditionalIncludeDirectories>$(IntDir)gen;$(ProjectDir)src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
+    <!-- The build stamp (git commit + UTC build time), written fresh before every build, and
+         build\compile_commands.json for clangd, rewritten only when the project changed. -->
+    <PreBuildEvent>
+      <Command>powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)tools\build_stamp.ps1" -OutFile "$(IntDir)gen\BuildStampGen.h"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$(ProjectDir)tools\compile_commands.ps1"</Command>
+      <Message>Writing the build stamp and compile_commands.json</Message>
+    </PreBuildEvent>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <AdditionalDependencies>winhttp.lib;version.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <!-- The frame recorder (src/PerfRecorder.*) and the test checklists (src/Checklist.*, with the
+       two lists built into the .rc) are only in builds made on the owner's PC: never on GitHub
+       Actions, so no published release has them (CI checks its DLLs for them). Build with
+       /p:ChatMsgNoPerfRecorder=true to leave them out locally too. -->
+  <ItemDefinitionGroup Condition="'$(GITHUB_ACTIONS)' != 'true' And '$(ChatMsgNoPerfRecorder)' != 'true'">
+    <ClCompile>
+      <PreprocessorDefinitions>CHATMSG_PERF_RECORDER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>CHATMSG_PERF_RECORDER;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <!-- /Z7: embed debug info in .obj files instead of a compile-time PDB.
+           The compiler's PDB server fails inside Dropbox folders (C1090);
+           the linker still produces the normal .pdb. -->
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+    </ClCompile>
+    <Link>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ClCompile Include="src\BuildStamp.cpp" />
+    <ClCompile Include="src\HostInfo.cpp" />
+    <ClCompile Include="src\ChatLine.cpp" />
+    <ClCompile Include="src\entry.cpp" />
+    <ClCompile Include="src\Hotkey.cpp" />
+    <ClCompile Include="src\MapCatalog.cpp" />
+    <ClCompile Include="src\GameKeys.cpp" />
+    <ClCompile Include="src\GameBinds.cpp" />
+    <ClCompile Include="src\KeyFiles.cpp" />
+    <ClCompile Include="src\ChatShorts.cpp" />
+    <ClCompile Include="src\Exchange.cpp" />
+    <ClCompile Include="src\LiteDb.cpp" />
+    <ClCompile Include="src\Hotkeys.cpp" />
+    <ClCompile Include="src\Http.cpp" />
+    <ClCompile Include="src\LinkSync.cpp" />
+    <ClCompile Include="src\ErrorReport.cpp" />
+    <ClCompile Include="src\SetupCheck.cpp" />
+    <ClCompile Include="src\SendLog.cpp" />
+    <ClCompile Include="src\Checklist.cpp" />
+    <ClCompile Include="src\Languages.cpp" />
+    <ClCompile Include="src\Localization.cpp" />
+    <ClCompile Include="src\Search.cpp" />
+    <ClCompile Include="src\Cooldown.cpp" />
+    <ClCompile Include="src\RandomLine.cpp" />
+    <ClCompile Include="src\CodePage.cpp" />
+    <ClCompile Include="src\ChatWait.cpp" />
+    <ClCompile Include="src\Backups.cpp" />
+    <ClCompile Include="src\Examples.cpp" />
+    <ClCompile Include="src\TextSize.cpp" />
+    <ClCompile Include="src\UiFont.cpp" />
+    <ClCompile Include="src\CursorSize.cpp" />
+    <ClCompile Include="src\GameCursor.cpp" />
+    <ClCompile Include="src\MacroTree.cpp" />
+    <ClCompile Include="src\FolderColours.cpp" />
+    <ClCompile Include="src\PieTheme.cpp" />
+    <ClCompile Include="src\PieUi.cpp" />
+    <ClCompile Include="src\MapNames.cpp" />
+    <ClCompile Include="src\PathText.cpp" />
+    <ClCompile Include="src\QuickLists.cpp" />
+    <ClCompile Include="src\EditorLayout.cpp" />
+    <ClCompile Include="src\ReleaseNotes.cpp" />
+    <ClCompile Include="src\Welcome.cpp" />
+    <ClCompile Include="src\WorkQueue.cpp" />
+    <ClCompile Include="src\Perf.cpp" />
+    <ClCompile Include="src\PerfRecorder.cpp" />
+    <ClCompile Include="src\PerfSample.cpp" />
+    <ClCompile Include="src\Advanced.cpp" />
+    <ClCompile Include="src\Placeholders.cpp" />
+    <ClCompile Include="src\Sender.cpp" />
+    <ClCompile Include="src\SendPlan.cpp" />
+    <ClCompile Include="src\Storage.cpp" />
+    <ClCompile Include="src\Ui.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\BuildStamp.h" />
+    <ClInclude Include="src\HostInfo.h" />
+    <ClInclude Include="src\ChatLine.h" />
+    <ClInclude Include="src\Globals.h" />
+    <ClInclude Include="src\Hotkey.h" />
+    <ClInclude Include="src\MapCatalog.h" />
+    <ClInclude Include="src\GameKeys.h" />
+    <ClInclude Include="src\GameBinds.h" />
+    <ClInclude Include="src\KeyFiles.h" />
+    <ClInclude Include="src\ChatShorts.h" />
+    <ClInclude Include="src\Exchange.h" />
+    <ClInclude Include="src\LiteDb.h" />
+    <ClInclude Include="src\Hotkeys.h" />
+    <ClInclude Include="src\Http.h" />
+    <ClInclude Include="src\LinkSync.h" />
+    <ClInclude Include="src\ErrorReport.h" />
+    <ClInclude Include="src\SetupCheck.h" />
+    <ClInclude Include="src\SendLog.h" />
+    <ClInclude Include="src\Checklist.h" />
+    <ClInclude Include="src\Languages.h" />
+    <ClInclude Include="src\Localization.h" />
+    <ClInclude Include="src\Search.h" />
+    <ClInclude Include="src\Cooldown.h" />
+    <ClInclude Include="src\RandomLine.h" />
+    <ClInclude Include="src\CodePage.h" />
+    <ClInclude Include="src\ChatWait.h" />
+    <ClInclude Include="src\Backups.h" />
+    <ClInclude Include="src\Examples.h" />
+    <ClInclude Include="src\TextSize.h" />
+    <ClInclude Include="src\UiFont.h" />
+    <ClInclude Include="src\CursorSize.h" />
+    <ClInclude Include="src\GameCursor.h" />
+    <ClInclude Include="src\MacroTree.h" />
+    <ClInclude Include="src\FolderColours.h" />
+    <ClInclude Include="src\PieTheme.h" />
+    <ClInclude Include="src\PieUi.h" />
+    <ClInclude Include="src\MapNames.h" />
+    <ClInclude Include="src\PathText.h" />
+    <ClInclude Include="src\QuickLists.h" />
+    <ClInclude Include="src\EditorLayout.h" />
+    <ClInclude Include="src\ReleaseNotes.h" />
+    <ClInclude Include="src\Welcome.h" />
+    <ClInclude Include="src\WorkQueue.h" />
+    <ClInclude Include="src\Perf.h" />
+    <ClInclude Include="src\PerfRecorder.h" />
+    <ClInclude Include="src\PerfSample.h" />
+    <ClInclude Include="src\Advanced.h" />
+    <ClInclude Include="src\Placeholders.h" />
+    <ClInclude Include="src\resource.h" />
+    <ClInclude Include="src\Version.h" />
+    <ClInclude Include="src\Sender.h" />
+    <ClInclude Include="src\SendPlan.h" />
+    <ClInclude Include="src\Storage.h" />
+    <ClInclude Include="src\Ui.h" />
+  </ItemGroup>
+  <ItemGroup Label="Resources (Quick Access icons)">
+    <ResourceCompile Include="src\GW2_Chat_Messages.rc" />
+    <Image Include="resources\icons\icon.png" />
+    <Image Include="resources\icons\icon_hover.png" />
+    <Image Include="resources\icons\gear.png" />
+    <None Include="localization\en.json" />
+    <None Include="localization\de.json" />
+    <None Include="localization\fr.json" />
+    <None Include="localization\es.json" />
+    <None Include="localization\cn.json" />
+  </ItemGroup>
+  <ItemGroup Label="ImGui v1.80">
+    <ClCompile Include="vendor\imgui\imgui.cpp" />
+    <ClCompile Include="vendor\imgui\imgui_draw.cpp" />
+    <ClCompile Include="vendor\imgui\imgui_tables.cpp" />
+    <ClCompile Include="vendor\imgui\imgui_widgets.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="vendor\nexus\Nexus.h" />
+    <ClInclude Include="vendor\mumble\Mumble.h" />
+    <ClInclude Include="vendor\imgui\imgui.h" />
+    <ClInclude Include="vendor\imgui\imconfig.h" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

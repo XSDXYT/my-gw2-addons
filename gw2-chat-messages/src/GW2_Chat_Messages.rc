@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: LGPL-3.0-only
+#include "resource.h"
+#include "Version.h"
+#include "BuildStampGen.h" // build\obj\<config>\gen, written before every build
+#include <winres.h>
+
+// Quick Access (Nexus bar) icons. Regenerate with tools\draw_chat_icon.ps1.
+IDB_ICON        PNG "../resources/icons/icon.png"
+IDB_ICON_HOVER  PNG "../resources/icons/icon_hover.png"
+
+// The settings gear on the library's toolbar. Regenerate with tools\draw_gear_icon.ps1.
+IDB_GEAR        PNG "../resources/icons/gear.png"
+
+// Built-in languages (localization\*.json; en.json is written by tools\localization.ps1).
+IDR_LANG_EN     LOCALE "../localization/en.json"
+IDR_LANG_DE     LOCALE "../localization/de.json"
+IDR_LANG_FR     LOCALE "../localization/fr.json"
+IDR_LANG_ES     LOCALE "../localization/es.json"
+
+IDR_LANG_ZH     LOCALE "../localization/cn.json"
+IDR_ZH_GLYPHS   GLYPHS "../resources/fonts/zh-glyphs.txt"
+IDR_ZH_FONT     FONT "../resources/fonts/ChatMessagesCJK.ttf"
+
+// The changelog, for "What's new" after an update (docs/design.md, "Update notes").
+IDR_CHANGELOG   NOTES  "../CHANGELOG.md"
+
+// The test checklists (docs/design.md, "Test checklists"): only in builds made on the owner's PC,
+// like the frame recorder; never in a CI or released build (tools\check_no_recorder.ps1).
+#ifdef CHATMSG_PERF_RECORDER
+IDR_TESTLIST    TESTLIST "../docs/in-game-tests.md"
+IDR_SHOTLIST    SHOTLIST "../docs/screenshots.md"
+#endif
+
+// Shown in the DLL's Properties > Details. The numbers are YYYY, MM, DD, HHMM, all UTC.
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION    CHATMSG_VER_YEAR, CHATMSG_VER_MONTH, CHATMSG_VER_DAY, CHATMSG_VER_TIME
+ PRODUCTVERSION CHATMSG_VER_YEAR, CHATMSG_VER_MONTH, CHATMSG_VER_DAY, CHATMSG_VER_TIME
+ FILEFLAGSMASK  0x3fL
+ FILEFLAGS      0x0L
+ FILEOS         VOS_NT_WINDOWS32
+ FILETYPE       VFT_DLL
+ FILESUBTYPE    VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "Comments",         CHATMSG_BUILD_TEXT
+            VALUE "CompanyName",      "Marthisdil"
+            VALUE "FileDescription",  "Chat Messages (Nexus addon for Guild Wars 2)"
+            VALUE "FileVersion",      CHATMSG_VER_TEXT
+            VALUE "LegalCopyright",   "Copyright (C) 2026 Marthisdil. Licensed under the GNU LGPL v3 (LGPL-3.0-only)."
+            VALUE "InternalName",     "GW2_Chat_Messages_zh_CN"
+            VALUE "OriginalFilename", "GW2_Chat_Messages_zh_CN.dll"
+            VALUE "ProductName",      "Chat Messages"
+            VALUE "ProductVersion",   CHATMSG_VER_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
